@@ -144,7 +144,10 @@ public final class PluginClassLoader extends URLClassLoader
 
                 CodeSource cs = new CodeSource(file.toURI().toURL(), (Certificate[]) null);
                 ProtectionDomain pd = new ProtectionDomain(cs, null, this, null);
-                result = defineClass(name, bytecode, 0, bytecode.length, pd);
+                synchronized (getClassLoadingLock(name)) {
+                    result = findLoadedClass(name);
+                    if (result == null) result = defineClass(name, bytecode, 0, bytecode.length, pd);
+                }
                 classes.put(name, result);
                 return result;
             } catch (IOException e) {

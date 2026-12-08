@@ -17,6 +17,14 @@ public final class ForgeBlockPlaceEvents {
         if (!(forgeEvent.getEntity() instanceof ServerPlayer player)) return;
 
         org.bukkit.event.block.BlockPlaceEvent bukkit = LunarArcBlockPlaceCapture.matching(player, forgeEvent.getPos());
+        if (bukkit == null && forgeEvent instanceof BlockEvent.EntityMultiPlaceEvent multi) {
+            java.util.List<org.bukkit.block.BlockState> replaced = new java.util.ArrayList<>();
+            for (var part : multi.getReplacedBlockSnapshots()) {
+                replaced.add(org.bukkit.craftbukkit.event.CraftEventFactory.replacedState(
+                        serverLevel(player), part.getPos(), part.getReplacedBlock(), part.getTag()));
+            }
+            bukkit = org.bukkit.craftbukkit.event.CraftEventFactory.callBlockMultiPlaceEvent(player, replaced);
+        }
         if (bukkit == null) {
             net.minecraftforge.common.util.BlockSnapshot snapshot = forgeEvent.getBlockSnapshot();
             bukkit = org.bukkit.craftbukkit.event.CraftEventFactory.callBlockPlaceEvent(

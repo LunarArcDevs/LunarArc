@@ -368,7 +368,20 @@
     "core.server.PlayerListAccessor",
     "core.entity.ThrowableItemProjectileAccessor",
     "core.entity.ProjectileAccessor",
-    "core.entity.ContainerEntityMixin"
+    "core.entity.ContainerEntityMixin",
+    "core.world.block.BaseFireCombustMixin",
+    "core.item.StandingAndWallCanBuildMixin",
+    "core.world.block.CauldronNaturalFillMixin",
+    "core.world.block.CauldronExtinguishMixin",
+    "core.world.block.SpongeAbsorbMixin",
+    "core.world.block.CrafterCraftMixin",
+    "core.inventory.FurnaceExtractMixin",
+    "core.server.StatisticIncrementMixin",
+    "core.entity.ArmorChangeMixin",
+    "core.inventory.SlotChangeMixin",
+    "core.entity.EntityDropItemMixin",
+    "core.entity.BehaviorThrowItemMixin",
+    "core.world.PreCreatureSpawnMixin"
   ],
   "injectors": {
     "defaultRequire": 1

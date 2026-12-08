@@ -267,6 +267,25 @@ public class CraftEventFactory {
     }
 
 
+    public static org.bukkit.block.BlockState replacedState(
+            net.minecraft.server.level.ServerLevel world, net.minecraft.core.BlockPos pos,
+            net.minecraft.world.level.block.state.BlockState state,
+            @javax.annotation.Nullable net.minecraft.nbt.CompoundTag tag) {
+        return org.bukkit.craftbukkit.block.CraftBlockStates.getBlockState(
+                org.bukkit.craftbukkit.block.CraftBlock.create(world, pos).getWorld(), pos, state,
+                tag == null ? null : net.minecraft.world.level.block.entity.BlockEntity.loadStatic(pos, state, tag, world.registryAccess()));
+    }
+
+    public static org.bukkit.event.block.BlockPlaceEvent callBlockMultiPlaceEvent(
+            net.minecraft.server.level.ServerPlayer player, java.util.List<org.bukkit.block.BlockState> replaced) {
+        org.bukkit.entity.Player bukkitPlayer = (org.bukkit.entity.Player) ((io.lunararcdevs.lunararc.common.bridge.EntityBridge) player)
+                .lunararc$getBukkitEntity();
+        org.bukkit.event.block.BlockMultiPlaceEvent event = new org.bukkit.event.block.BlockMultiPlaceEvent(replaced,
+                replaced.get(0).getBlock(), CraftItemStack.asBukkitCopy(player.getMainHandItem()), bukkitPlayer, true);
+        Bukkit.getPluginManager().callEvent(event);
+        return event;
+    }
+
     public static org.bukkit.event.Cancellable callEntitySpawnEvent(net.minecraft.world.entity.Entity entity) {
         org.bukkit.entity.Entity bukkitEntity = ((io.lunararcdevs.lunararc.common.bridge.EntityBridge) entity).lunararc$getBukkitEntity();
         if (bukkitEntity == null) return null;

@@ -54,4 +54,23 @@ public abstract class DedicatedServerMixin {
                     "Unexpected exception while parsing console command \"" + routed + '"', failure);
         }
     }
+
+    @com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = "runCommand", require = 0, at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/server/dedicated/DedicatedServer;executeBlocking(Ljava/lang/Runnable;)V"))
+    private void lunararc$remoteCommand(DedicatedServer server, Runnable task,
+            com.llamalad7.mixinextras.injector.wrapoperation.Operation<Void> original,
+            @com.llamalad7.mixinextras.sugar.Local(argsOnly = true) String command) {
+        original.call(server, (Runnable) () -> {
+            CraftServer craftServer = ((MinecraftServerBridge) (Object) server).lunararc$getCraftServer();
+            if (craftServer == null || org.bukkit.event.server.RemoteServerCommandEvent.getHandlerList().getRegisteredListeners().length == 0) {
+                task.run();
+                return;
+            }
+            var event = new org.bukkit.event.server.RemoteServerCommandEvent(craftServer.getConsoleSender(), command);
+            craftServer.getPluginManager().callEvent(event);
+            if (event.isCancelled()) return;
+            if (command.equals(event.getCommand())) task.run();
+            else craftServer.dispatchCommand(craftServer.getConsoleSender(), event.getCommand());
+        });
+    }
 }

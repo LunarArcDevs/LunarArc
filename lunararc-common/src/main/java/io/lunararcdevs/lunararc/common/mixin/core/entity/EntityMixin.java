@@ -316,7 +316,7 @@ public abstract class EntityMixin implements EntityBridge, CommandSourceBridge {
             original.call(seconds);
             return;
         }
-        var event = new org.bukkit.event.entity.EntityCombustEvent(this.lunararc$getBukkitEntity(), seconds);
+        var event = io.lunararcdevs.lunararc.common.event.LunarArcExtraEvents.combustEvent(self, seconds);
         org.bukkit.Bukkit.getPluginManager().callEvent(event);
         if (!event.isCancelled()) {
             original.call(event.getDuration());
@@ -350,6 +350,8 @@ public abstract class EntityMixin implements EntityBridge, CommandSourceBridge {
         if (io.lunararcdevs.lunararc.common.event.LunarArcPaperEvents.toggleSwim((Entity) (Object) this, swimming)) ci.cancel();
     }
 
-
-
+    @WrapOperation(method = "lavaHurt", require = 0, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;igniteForSeconds(F)V"))
+    private void lunararc$lavaCombust(Entity self, float seconds, Operation<Void> original) {
+        io.lunararcdevs.lunararc.common.event.LunarArcExtraEvents.combustByBlock(self.blockPosition(), () -> original.call(self, seconds));
+    }
 }

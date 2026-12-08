@@ -143,4 +143,10 @@ public abstract class AbstractFurnaceBlockEntityMixin implements io.lunararcdevs
         }
         return can;
     }
+
+    @WrapOperation(method = "createExperience", require = 0, at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/entity/ExperienceOrb;award(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/phys/Vec3;I)V"))
+    private static void lunararc$extractExperience(ServerLevel level, net.minecraft.world.phys.Vec3 position, int experience, Operation<Void> original) {
+        original.call(level, position, io.lunararcdevs.lunararc.common.event.LunarArcFurnaceExtract.experience(experience));
+    }
 }
