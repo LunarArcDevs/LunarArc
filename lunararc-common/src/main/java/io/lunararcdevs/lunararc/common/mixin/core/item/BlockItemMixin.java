@@ -42,4 +42,9 @@ public abstract class BlockItemMixin {
     private void lunararc$clearPlaceCapture(BlockPlaceContext context, CallbackInfoReturnable<InteractionResult> cir) {
         io.lunararcdevs.lunararc.common.mod.util.LunarArcBlockPlaceCapture.clear();
     }
+
+    @com.llamalad7.mixinextras.injector.ModifyReturnValue(method = "canPlace", at = @At("RETURN"), require = 0)
+    private boolean lunararc$canBuild(boolean original, net.minecraft.world.item.context.BlockPlaceContext context, BlockState state) {
+        return io.lunararcdevs.lunararc.common.event.LunarArcExtraEvents.buildable(context, state, original);
+    }
 }

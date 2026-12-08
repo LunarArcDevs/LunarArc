@@ -76,6 +76,31 @@ public class LauncherUtils {
         return inherited;
     }
 
+    public static boolean needsHeapRelaunch() {
+        for (String argument : inheritedJvmArguments()) {
+            if (isHeapArgument(argument)) return false;
+        }
+        return defaultMaxHeapArgument() != null;
+    }
+
+    private static boolean isHeapArgument(String argument) {
+        return argument.startsWith("-Xmx") || argument.startsWith("-XX:MaxHeapSize")
+                || argument.startsWith("-XX:MaxRAMPercentage") || argument.startsWith("-XX:MaxRAMFraction");
+    }
+
+    public static void applyInProcessDefaults() {
+        if (System.getProperty("log4j2.StatusLogger.level") == null) {
+            System.setProperty("log4j2.StatusLogger.level", "ERROR");
+        }
+        if (System.getProperty("stdout.encoding") != null || System.getProperty("file.encoding") != null) return;
+        if (!java.nio.charset.StandardCharsets.UTF_8.equals(System.out.charset())) {
+            System.setOut(new java.io.PrintStream(new java.io.FileOutputStream(java.io.FileDescriptor.out), true, java.nio.charset.StandardCharsets.UTF_8));
+        }
+        if (!java.nio.charset.StandardCharsets.UTF_8.equals(System.err.charset())) {
+            System.setErr(new java.io.PrintStream(new java.io.FileOutputStream(java.io.FileDescriptor.err), true, java.nio.charset.StandardCharsets.UTF_8));
+        }
+    }
+
     private static final long LUNARARC_GIB = 1024L * 1024L * 1024L;
 
     public static java.util.List<String> serverJvmArguments(String... ownProperties) {
@@ -84,10 +109,7 @@ public class LauncherUtils {
         addDefaultStatusLoggerLevel(arguments);
 
         for (String argument : arguments) {
-            if (argument.startsWith("-Xmx") || argument.startsWith("-XX:MaxHeapSize")
-                    || argument.startsWith("-XX:MaxRAMPercentage") || argument.startsWith("-XX:MaxRAMFraction")) {
-                return arguments;
-            }
+            if (isHeapArgument(argument)) return arguments;
         }
 
         String heap = defaultMaxHeapArgument();

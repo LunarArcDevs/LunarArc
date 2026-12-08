@@ -29,6 +29,11 @@ public abstract class AbstractCauldronBlockMixin {
             Operation<ItemInteractionResult> original,
             ItemStack passedStack, BlockState passedState, Level passedLevel, BlockPos passedPos,
             Player passedPlayer, InteractionHand passedHand, BlockHitResult hit) {
+        if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer
+                && !io.lunararcdevs.lunararc.common.event.LunarArcExtraEvents.cauldronUse(level, pos, state, serverPlayer, stack)) {
+            serverPlayer.containerMenu.sendAllDataToRemote();
+            return ItemInteractionResult.FAIL;
+        }
         LunarArcCauldronContext.setDirection(hit.getDirection());
         try {
             return original.call(interaction, state, level, pos, player, hand, stack);

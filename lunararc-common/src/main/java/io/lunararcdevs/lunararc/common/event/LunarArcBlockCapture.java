@@ -30,6 +30,7 @@ public final class LunarArcBlockCapture {
         private final ServerLevel level;
         private final Map<BlockPos, CraftBlockState> states = new LinkedHashMap<>();
         private ResourceKey<ConfiguredFeature<?, ?>> feature;
+        private final List<Runnable> drops = new ArrayList<>();
 
         private Capture(ServerLevel level) {
             this.level = level;
@@ -91,6 +92,38 @@ public final class LunarArcBlockCapture {
         }
         for (org.bukkit.block.BlockState state : event.getBlocks()) state.update(true);
         return result;
+    }
+
+    public static boolean absorb(ServerLevel level, BlockPos pos, BooleanSupplier action) {
+        if (org.bukkit.event.block.SpongeAbsorbEvent.getHandlerList().getRegisteredListeners().length == 0
+                || ACTIVE.get() != null || !Bukkit.isPrimaryThread()) {
+            return action.getAsBoolean();
+        }
+        Capture capture = new Capture(level);
+        ACTIVE.set(capture);
+        active++;
+        boolean result;
+        try {
+            result = action.getAsBoolean();
+        } finally {
+            ACTIVE.remove();
+            active--;
+        }
+        if (capture.states.isEmpty()) return result;
+        org.bukkit.event.block.SpongeAbsorbEvent event = new org.bukkit.event.block.SpongeAbsorbEvent(
+                org.bukkit.craftbukkit.block.CraftBlock.at(level, pos), new ArrayList<>(capture.states.values()));
+        LunarArcServerAccess.getCraftServer().getPluginManager().callEvent(event);
+        if (event.isCancelled() || event.getBlocks().isEmpty()) return false;
+        capture.drops.forEach(Runnable::run);
+        for (org.bukkit.block.BlockState state : event.getBlocks()) state.update(true);
+        return result;
+    }
+
+    public static boolean deferDrop(Runnable drop) {
+        Capture capture = active == 0 ? null : ACTIVE.get();
+        if (capture == null) return false;
+        capture.drops.add(drop);
+        return true;
     }
 
     public static void noteFeature(ResourceKey<ConfiguredFeature<?, ?>> feature) {

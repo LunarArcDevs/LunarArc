@@ -516,6 +516,7 @@ def createFatJar(String platform) {
             attributes(
                 'Main-Class':              'io.lunararcdevs.lunararc.launcher.LauncherEntry',
                 'Premain-Class':           'io.lunararcdevs.lunararc.launcher.LunarArcAgent',
+                'Launcher-Agent-Class':    'io.lunararcdevs.lunararc.launcher.LauncherAgentEntry',
                 'Can-Retransform-Classes': 'true',
                 'Can-Append-To-Class-Path': 'true',
                 'LunarArc-Platform':       platform,

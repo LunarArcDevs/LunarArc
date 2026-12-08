@@ -20,7 +20,7 @@ public class Launcher {
         System.setProperty("log4j.shutdownHookEnabled", "false");
         LauncherUtils.ensureUtf8Console();
 
-        if (LunarArcAgent.instrumentation == null) {
+        if (LunarArcAgent.instrumentation == null || LauncherUtils.needsHeapRelaunch()) {
             try {
                 Path self = Paths.get(Launcher.class.getProtectionDomain()
                         .getCodeSource().getLocation().toURI()).toAbsolutePath();
@@ -46,6 +46,8 @@ public class Launcher {
             } catch (Exception e) {
 
             }
+        } else {
+            LauncherUtils.applyInProcessDefaults();
         }
 
         try {
@@ -54,10 +56,11 @@ public class Launcher {
             String projectVersion = versions.getProperty("version", "unknown");
             String buildName = versions.getProperty("buildName", "unknown");
 
-            ConsoleUI.printLogo(minecraftVersion);
+            ConsoleUI.printLogo(buildName == null || buildName.isBlank() || buildName.equals("unknown")
+                   ? minecraftVersion : minecraftVersion + " (" + buildName + ")");
 
             checkEula();
-            UpdateChecker.Handle updates = UpdateChecker.begin(projectVersion, buildName);
+            UpdateChecker.Handle updates = UpdateChecker.begin(projectVersion, buildName, versions.getProperty("gitBranch", "unknown"));
 
             ConsoleUI.printStep("step.initializing");
             LibraryExtractor.extractLibraries();

@@ -146,6 +146,10 @@ public abstract class ServerCommonPacketListenerImplMixin implements ServerCommo
             int ordinal = packet.action().ordinal();
             if (ordinal >= 0 && ordinal < values.length) {
                 craftPlayer.lunararc$setResourcePackStatus(values[ordinal]);
+                if (org.bukkit.Bukkit.isPrimaryThread()) {
+                    org.bukkit.Bukkit.getPluginManager().callEvent(new org.bukkit.event.player.PlayerResourcePackStatusEvent(
+                            craftPlayer, packet.id(), values[ordinal]));
+                }
             }
         }
     }
